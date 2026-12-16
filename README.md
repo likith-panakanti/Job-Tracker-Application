@@ -13,7 +13,7 @@
 <!-- Add a screenshot: save it as docs/screenshot.png and uncomment the next line -->
 <!-- ![JobTrackr board](docs/screenshot.png) -->
 
-**Live demo:** _coming soon_ · **API docs:** `/swagger-ui.html` · **Demo login:** `demo@jobtrackr.dev` / `demo1234`
+**Live demo:** _coming soon (see [DEPLOY.md](DEPLOY.md))_ · **API docs:** `/swagger-ui.html` · **Demo login:** `demo@jobtrackr.dev` / `demo1234`
 
 ## Features
 
