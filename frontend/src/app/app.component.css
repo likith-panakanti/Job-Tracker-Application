@@ -28,4 +28,19 @@
 .link { background: none; border: 0; color: #a23a3a; cursor: pointer; font: inherit; font-size: 0.85rem; }
 .empty { color: #6b7790; font-size: 0.9rem; margin: 4px 0; }
 
+.user { display: flex; align-items: baseline; gap: 16px; }
+.who { color: #dfe5f1; font-size: 0.9rem; }
+.logout { background: none; border: 1px solid #5b6880; color: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+
+.auth { display: flex; justify-content: center; padding: 60px 16px; }
+.auth-card { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 2px 8px rgba(27, 36, 51, 0.1); }
+.auth-card h2 { margin: 0 0 4px; }
+.auth-card label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: #3a4659; }
+.auth-card input { padding: 10px 12px; border: 1px solid #cdd5e3; border-radius: 8px; font: inherit; }
+.auth-card button[type='submit'] { padding: 10px; border: 0; border-radius: 8px; background: #3652d9; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.auth-card button[type='submit']:disabled { background: #b5bfe9; cursor: not-allowed; }
+.auth-card .link { color: #3652d9; }
+.demo { padding: 10px; border: 1px dashed #3652d9; border-radius: 8px; background: #f3f5ff; color: #3652d9; font: inherit; cursor: pointer; }
+.error.inline { margin: 0; }
+
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }

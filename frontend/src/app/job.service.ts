@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
 import { JobApplication, Status } from './models';
 
-const API = 'http://localhost:8080/api/applications';
+const API = `${environment.apiUrl}/applications`;
 
 @Injectable({ providedIn: 'root' })
 export class JobService {
