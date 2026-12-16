@@ -1,7 +1,30 @@
 <header class="top">
   <h1>JobTrackr</h1>
-  <p class="summary">{{ total() }} applications, {{ active() }} in progress</p>
+  @if (auth.loggedIn()) {
+    <div class="user">
+      <p class="summary">{{ total() }} applications, {{ active() }} in progress</p>
+      <span class="who">{{ auth.email() }}</span>
+      <button type="button" class="logout" (click)="auth.logout()">Log out</button>
+    </div>
+  }
 </header>
+
+@if (!auth.loggedIn()) {
+  <main class="auth">
+    <form class="auth-card" (ngSubmit)="submitAuth()" #af="ngForm">
+      <h2>{{ mode === 'login' ? 'Log in' : 'Create an account' }}</h2>
+      <label>Email <input name="email" type="email" [(ngModel)]="email" required email autocomplete="email"></label>
+      <label>Password <input name="password" type="password" [(ngModel)]="password" required minlength="8"
+             [attr.autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"></label>
+      @if (authError()) { <p class="error inline" role="alert">{{ authError() }}</p> }
+      <button type="submit" [disabled]="af.invalid">{{ mode === 'login' ? 'Log in' : 'Sign up' }}</button>
+      <button type="button" class="link" (click)="mode = mode === 'login' ? 'register' : 'login'">
+        {{ mode === 'login' ? 'New here? Create an account' : 'Have an account? Log in' }}
+      </button>
+      <button type="button" class="demo" (click)="useDemo()">Try the demo account</button>
+    </form>
+  </main>
+} @else {
 
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
@@ -42,3 +65,4 @@
     </section>
   }
 </main>
+}

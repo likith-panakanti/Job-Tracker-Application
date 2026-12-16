@@ -2,13 +2,18 @@ package com.jobtrackr.model;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -45,6 +50,12 @@ public class JobApplication {
     @Column(length = 2000)
     private String notes;
 
+    /** Owner of this card. Set by the server from the JWT, never from the request body. */
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private AppUser owner;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getCompany() { return company; }
@@ -61,4 +72,6 @@ public class JobApplication {
     public void setAppliedOn(LocalDate appliedOn) { this.appliedOn = appliedOn; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public AppUser getOwner() { return owner; }
+    public void setOwner(AppUser owner) { this.owner = owner; }
 }

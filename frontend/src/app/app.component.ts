@@ -1,5 +1,7 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from './auth.service';
 import { JobService } from './job.service';
 import { COLUMNS, JobApplication, Status } from './models';
 
@@ -10,8 +12,9 @@ import { COLUMNS, JobApplication, Status } from './models';
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   private api = inject(JobService);
+  readonly auth = inject(AuthService);
 
   readonly columns = COLUMNS;
   readonly jobs = signal<JobApplication[]>([]);
@@ -22,14 +25,52 @@ export class AppComponent implements OnInit {
 
   draft: JobApplication = this.emptyDraft();
 
-  ngOnInit(): void {
-    this.load();
+  // Login form
+  mode: 'login' | 'register' = 'login';
+  email = '';
+  password = '';
+  readonly authError = signal('');
+
+  constructor() {
+    // Load the board whenever the user logs in; clear it on logout.
+    effect(() => {
+      if (this.auth.loggedIn()) this.load();
+      else this.jobs.set([]);
+    }, { allowSignalWrites: true });
+  }
+
+  submitAuth(): void {
+    const call = this.mode === 'login'
+      ? this.auth.login(this.email, this.password)
+      : this.auth.register(this.email, this.password);
+    call.subscribe({
+      next: () => { this.password = ''; this.authError.set(''); },
+      error: (err: HttpErrorResponse) => this.authError.set(this.describe(err))
+    });
+  }
+
+  useDemo(): void {
+    this.email = 'demo@jobtrackr.dev';
+    this.password = 'demo1234';
+    this.mode = 'login';
+    this.submitAuth();
+  }
+
+  private describe(err: HttpErrorResponse): string {
+    if (err.status === 0) return 'Cannot reach the API. Is the backend running?';
+    if (err.status === 401) return 'Wrong email or password.';
+    if (err.status === 409) return 'That email is already registered. Log in instead.';
+    const fieldErrors = err.error?.errors;
+    if (fieldErrors) return Object.values(fieldErrors).join(' ');
+    return 'Something went wrong. Please try again.';
   }
 
   load(): void {
     this.api.list().subscribe({
       next: (jobs) => { this.jobs.set(jobs); this.error.set(''); },
-      error: () => this.error.set('Cannot reach the API. Start the backend on port 8080, then refresh.')
+      error: (err: HttpErrorResponse) => {
+        if (err.status !== 401) this.error.set('Cannot reach the API. Start the backend on port 8080, then refresh.');
+      }
     });
   }
 

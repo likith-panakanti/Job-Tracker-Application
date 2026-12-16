@@ -4,7 +4,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,9 +18,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.jobtrackr.model.AppUser;
 import com.jobtrackr.model.JobApplication;
 import com.jobtrackr.model.Status;
 import com.jobtrackr.repository.JobApplicationRepository;
+import com.jobtrackr.security.CurrentUser;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -34,16 +35,19 @@ public class JobApplicationController {
     public record StatusUpdate(@NotNull Status status) { }
 
     private final JobApplicationRepository repo;
+    private final CurrentUser currentUser;
 
-    public JobApplicationController(JobApplicationRepository repo) {
+    public JobApplicationController(JobApplicationRepository repo, CurrentUser currentUser) {
         this.repo = repo;
+        this.currentUser = currentUser;
     }
 
     @GetMapping
     public List<JobApplication> list(@RequestParam(required = false) Status status) {
+        AppUser me = currentUser.get();
         return status == null
-                ? repo.findAll(Sort.by(Sort.Direction.DESC, "id"))
-                : repo.findByStatusOrderByIdDesc(status);
+                ? repo.findByOwnerOrderByIdDesc(me)
+                : repo.findByOwnerAndStatusOrderByIdDesc(me, status);
     }
 
     /** Number of applications per status, including zeros, for the summary bar. */
@@ -51,7 +55,7 @@ public class JobApplicationController {
     public Map<Status, Long> stats() {
         Map<Status, Long> result = new EnumMap<>(Status.class);
         for (Status s : Status.values()) result.put(s, 0L);
-        for (Object[] row : repo.countByStatus()) result.put((Status) row[0], (Long) row[1]);
+        for (Object[] row : repo.countByStatus(currentUser.get())) result.put((Status) row[0], (Long) row[1]);
         return result;
     }
 
@@ -64,6 +68,7 @@ public class JobApplicationController {
     @ResponseStatus(HttpStatus.CREATED)
     public JobApplication create(@Valid @RequestBody JobApplication body) {
         body.setId(null);
+        body.setOwner(currentUser.get());
         return repo.save(body);
     }
 
@@ -93,8 +98,9 @@ public class JobApplicationController {
         repo.delete(find(id));
     }
 
+    /** Returns 404 both for missing cards and for other users' cards, so ids cannot be probed. */
     private JobApplication find(Long id) {
-        return repo.findById(id).orElseThrow(
+        return repo.findByIdAndOwner(id, currentUser.get()).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application " + id + " not found"));
     }
 }
