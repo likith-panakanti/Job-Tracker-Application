@@ -27,6 +27,19 @@
 - **Docker Compose**: one command starts MySQL, the API and the Angular app behind nginx
 - **Angular 18** frontend: standalone components, signals, new control flow, HTTP interceptor for the token
 
+## Design decisions
+
+- **Owner-scoped queries everywhere:** the user id comes from the JWT, never from the request body, so one user cannot read or move another user's cards.
+- **Status move is a `PATCH`, not a full update:** dragging a card on the Kanban board changes only the status field.
+- **H2 for zero-setup runs, MySQL profile for Docker:** the same code runs locally with no database install and with MySQL in Compose.
+- **Validation errors are field-shaped:** the Angular form can show each error next to its input.
+
+## Known limitations
+
+- No live demo deployed yet (see [DEPLOY.md](DEPLOY.md)); run it with Docker Compose below.
+- No email verification or password reset yet.
+- Single-board view only; no search across boards or file attachments yet.
+
 ## Tech stack
 
 | Layer | Tech |
